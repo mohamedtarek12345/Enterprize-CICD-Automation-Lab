@@ -1,0 +1,22 @@
+apiVersion: source.toolkit.fluxcd.io/v1beta2
+kind: GitRepository
+metadata:
+  name: lab-repo
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/your-org/your-lab-repo
+  ref:
+    branch: main
+---
+apiVersion: source.toolkit.fluxcd.io/v1beta2
+kind: HelmRepository
+metadata:
+  name: acr-helm-repo
+  namespace: flux-system
+spec:
+  interval: 1m
+  type: oci
+  url: oci://cicdlabacr.azurecr.io/helm
+
+

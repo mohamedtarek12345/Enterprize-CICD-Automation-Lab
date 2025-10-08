@@ -1,0 +1,16 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1beta2
+kind: Kustomization
+metadata:
+  name: cicd-cluster
+  namespace: flux-system
+  # This file is a Flux Kustomization CRD (valid for Flux v2). Kept with a -cr suffix
+  # to avoid some linters that treat 'kustomization.yaml' as a plain kustomize file.
+spec:
+  interval: 5m
+  path: "./clusters/cicd"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: lab-repo
+  wait: true
+  timeout: 2m

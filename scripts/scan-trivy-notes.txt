@@ -1,0 +1,9 @@
+Notes: Trivy usage in the lab
+
+- Trivy can run as a standalone CLI on build agents or as part of an admission controller in Kubernetes.
+- For CI gating, we run 'trivy image --format json' and parse counts of HIGH/CRITICAL to decide pass/fail.
+- In production, integrate with a policy engine (OPA/Gatekeeper) or image assurance service.
+
+Command examples:
+trivy image --severity HIGH,CRITICAL --exit-code 1 myimage:tag
+trivy image --format json -o report.json myimage:tag

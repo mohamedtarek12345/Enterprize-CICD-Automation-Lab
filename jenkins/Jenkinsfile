@@ -1,0 +1,98 @@
+pipeline {
+  agent any
+  environment {
+    ACR_NAME = 'cicdlabacr'
+    IMAGE_NAME = "sample-app"
+    IMAGE_TAG = "${env.BUILD_NUMBER}"
+    HELM_CHART_DIR = 'helm-chart'
+    GITOPS_REPO = 'https://github.com/your-org/your-gitops-repo'
+    GITOPS_BRANCH = 'main'
+  }
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+    stage('Build') {
+      steps {
+        script {
+          sh 'docker build -t ${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG} .'
+        }
+      }
+    }
+    stage('Trivy Scan') {
+      steps {
+        script {
+          sh "./scripts/scan-trivy.sh ${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}"
+        }
+      }
+    }
+    stage('Push Image') {
+      steps {
+        script {
+          // Recommended: configure a Service Principal or Managed Identity for Jenkins agents to authenticate to ACR
+          // and avoid az acr login with user credentials on build agents.
+          sh "az acr login --name ${ACR_NAME}"
+          sh "docker push ${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}"
+        }
+      }
+    }
+      stage('Sign image (cosign)') {
+        when {
+          expression { return env.SIGN_IMAGE == 'true' }
+        }
+        steps {
+          // Assumes cosign installed on agent and COSIGN_PASSWORD or key available
+          sh 'cosign sign --key cosign.key ${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${IMAGE_TAG}'
+        }
+      }
+    stage('Package Helm') {
+      steps {
+        script {
+          sh "helm package ${HELM_CHART_DIR} --version ${IMAGE_TAG} --app-version ${IMAGE_TAG} --destination packaged"
+          sh "az acr login --name ${ACR_NAME}"
+          sh "helm registry login ${ACR_NAME}.azurecr.io -u 00000000-0000-0000-0000-000000000000 -p \$(az acr login --name ${ACR_NAME} --expose-token --output tsv --query accessToken)"
+          sh "helm push packaged/${IMAGE_NAME}-${IMAGE_TAG}.tgz oci://${ACR_NAME}.azurecr.io/helm"
+        }
+      }
+    }
+    stage('GitOps Commit') {
+      steps {
+        script {
+          // Clone the GitOps repo and create a HelmRelease file directly in the expected path.
+          sh '''
+            set -e
+            git clone --branch ${GITOPS_BRANCH} ${GITOPS_REPO} gitops
+            cd gitops
+            mkdir -p clusters/cicd/apps/${IMAGE_NAME}
+            cat > clusters/cicd/apps/${IMAGE_NAME}/helmrelease.yaml <<'YAML'
+apiVersion: helm.toolkit.fluxcd.io/v2beta1
+kind: HelmRelease
+metadata:
+  name: ${IMAGE_NAME}
+  namespace: default
+spec:
+  chart:
+    spec:
+      chart: ${IMAGE_NAME}
+      sourceRef:
+        kind: HelmRepository
+        name: acr-helm-repo
+        namespace: flux-system
+  interval: 1m
+  values:
+    image:
+      repository: ${ACR_NAME}.azurecr.io/${IMAGE_NAME}
+      tag: ${IMAGE_TAG}
+    replicaCount: 2
+YAML
+            git add clusters/cicd/apps/${IMAGE_NAME}/helmrelease.yaml
+            git commit -m "Release ${IMAGE_NAME}:${IMAGE_TAG}" || true
+            git push origin ${GITOPS_BRANCH}
+          '''
+        }
+      }
+    }
+  }
+}

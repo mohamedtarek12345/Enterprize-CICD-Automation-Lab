@@ -1,0 +1,17 @@
+{
+  "name": "sample-app",
+  "version": "1.0.0",
+  "description": "Minimal HTTP sample app used by the Enterprize CICD Automation lab for smoke tests and demos.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node ./test/smoke.js || node -e \"require('http').get('http://127.0.0.1:3000/healthz', r=>{console.log('status', r.statusCode); process.exit(r.statusCode===200?0:2)})\"",
+    "lint": "echo 'No lint configured' && exit 0"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "keywords": ["sample","ci-cd","smoke-test"],
+  "license": "MIT",
+  "dependencies": {}
+}

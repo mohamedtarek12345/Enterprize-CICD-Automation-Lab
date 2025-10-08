@@ -1,0 +1,21 @@
+resource_group_name = "cicd-lab-rg"
+location            = "eastus"
+acr_name            = "<unique-acr-name>"  # must be globally unique, 5-50 alphanumeric
+aks_name            = "cicd-lab-aks"
+node_count          = 3
+node_vm_size        = "Standard_D2s_v3"
+vm_size             = "Standard_D2s_v3"
+rhel_vm_name        = "cicd-rhel-01"
+win_vm_name         = "cicd-win-01"
+vm_admin_user       = "labadmin"
+# vm_admin_password  = "<StrongP@ssw0rd>"   # Prefer using Key Vault; sensitive values shouldn't be checked in
+ssh_public_key_path = "~/.ssh/id_rsa.pub"
+
+# Optional networking inputs (set if using existing vnet/subnets)
+# vnet_resource_group = "<existing-vnet-rg>"
+# vnet_name           = "<existing-vnet-name>"
+# aks_subnet_id       = "/subscriptions/<subId>/resourceGroups/<rg>/providers/Microsoft.Network/virtualNetworks/<vnet>/subnets/<subnet>"
+
+# Key Vault (optional)
+# key_vault_name      = "<kv-name>"
+# key_vault_rg        = "<kv-rg>"

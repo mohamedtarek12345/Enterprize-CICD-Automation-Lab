@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-signed-images
+spec:
+  validationFailureAction: enforce
+  background: false
+  rules:
+    - name: require-cosign-annotation
+      match:
+        resources:
+          kinds:
+            - Pod
+            - Deployment
+            - DaemonSet
+      validate:
+        message: "Images should be signed; set annotation 'image.sig/cosign' to 'true' after verification."
+        pattern:
+          metadata:
+            annotations:
+              image.sig/cosign: "true"

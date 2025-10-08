@@ -1,0 +1,41 @@
+name: CI - Sample App Smoke Tests
+
+on:
+  push:
+    paths:
+      - 'sample-app/**'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'sample-app/**'
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: sample-app
+        run: npm ci || npm install
+
+      - name: Start app in background
+        working-directory: sample-app
+        run: |
+          PORT=3000 nohup node app.js &
+          sleep 1
+
+      - name: Run smoke test
+        working-directory: sample-app
+        run: |
+          curl -fsS --retry 3 http://127.0.0.1:3000/healthz
+
+      - name: Stop background node processes
+        if: always()
+        run: pkill -f 'node app.js' || true
