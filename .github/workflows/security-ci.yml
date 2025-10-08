@@ -120,7 +120,7 @@ jobs:
           sudo snap install helm --classic || true
           helm template sample-app helm-chart > kube-manifests.yaml
       - name: Run kube-linter
-        uses: stackrox/kube-linter-action@v1.0.6
+        uses: stackrox/kube-linter-action@v1.0.7
         with:
           manifest: kube-manifests.yaml
 
