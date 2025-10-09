@@ -1,0 +1,2 @@
+gitops/**/kustomization-cr.yaml
+policies/kyverno/**

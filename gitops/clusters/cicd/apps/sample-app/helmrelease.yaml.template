@@ -1,0 +1,34 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sample-app
+  namespace: default
+  labels:
+    app.kubernetes.io/name: sample-app
+    app.kubernetes.io/managed-by: flux
+spec:
+  interval: 5m
+  timeout: 5m
+  chart:
+    spec:
+      chart: sample-app
+      sourceRef:
+        kind: HelmRepository
+        name: acr-helm-repo
+        namespace: flux-system
+      interval: 5m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+      remediateLastFailure: true
+    cleanupOnFail: true
+  rollback:
+    cleanupOnFail: true
+  values:
+    image:
+      repository: IMAGE_REPOSITORY
+      tag: IMAGE_TAG
+    replicaCount: 2

@@ -1,0 +1,22 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cicd-cluster
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/part-of: flux-system
+    environment: cicd
+  # This file is a Flux Kustomization CRD (valid for Flux v2). Kept with a -cr suffix
+  # to avoid some linters that treat 'kustomization.yaml' as a plain kustomize file.
+spec:
+  interval: 5m
+  path: "./gitops/clusters/cicd"
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: enterprize-lab
+    namespace: flux-system
+  wait: true
+  timeout: 3m
+  retryInterval: 1m
+  force: false

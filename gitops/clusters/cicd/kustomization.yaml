@@ -1,0 +1,8 @@
+# Kustomize configuration for CICD cluster
+# This file defines the base resources for Flux GitOps
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flux-system/sources.yaml
+  - kustomization-cr.yaml
+  - apps/sample-app/helmrelease.yaml

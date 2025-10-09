@@ -1,0 +1,26 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: enterprize-lab
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/part-of: flux-system
+spec:
+  interval: 5m
+  url: https://github.com/mohamedtarek12345/Enterprize-CICD-Automation-Lab.git
+  ref:
+    branch: main
+  timeout: 60s
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: acr-helm-repo
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/part-of: flux-system
+spec:
+  interval: 5m
+  type: oci
+  url: oci://cicdlabacr.azurecr.io/helm
+  timeout: 60s
